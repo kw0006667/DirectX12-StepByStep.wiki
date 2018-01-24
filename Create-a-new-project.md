@@ -7,3 +7,5 @@ Launch your Visual Studio 2017 and create an empty C++ project.
 
 ## Add a C++ file into your project
 Add a new item which is cpp extension name into your project likes the picture below.
+
+[[images/lessons/L1-1.png]]
