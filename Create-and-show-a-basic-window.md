@@ -2,7 +2,16 @@
 
 Before we initilize and darw something, we have to create a Win32 window. We will use window.h header to new memory and create our first window.
 
-## 1. Create a header for other headers
+- [Lesson 2 : Create and show a basic window](#lesson-2-create-and-show-a-basic-window)
+    - [Create a header for other headers](#create-a-header-for-other-headers)
+    - [Create a process entry function](#create-a-process-entry-function)
+    - [Register window class](#register-window-class)
+    - [Show the window](#show-the-window)
+    - [Main loop](#main-loop)
+    - [Result](#result)
+    - [Full Code](#full-code)
+
+## Create a header for other headers
 
 In order to manage other headers which are used in our project, we create a header named **stdafx.h**. And there is the content in below.
 
@@ -27,9 +36,9 @@ In order to manage other headers which are used in our project, we create a head
 #include <shellapi.h>
 ```
 
-## 2. Create a process entry function
+## Create a process entry function
 
-Back to the **main.cpp**,  we prepare create a entry function for our process likes below.
+Back to the **main.cpp**,  we prepare to create a entry function for our process likes below.
 
 ```cpp
 #include "stdafx.h"
@@ -75,7 +84,7 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
 }
 ```
 
-## 3. Register window class
+## Register window class
 
 Now, we have already any information about window, we just need to register the window.  You can also call this step as "Create window". The code likes below.
 
@@ -95,7 +104,7 @@ HWND hwnd = CreateWindow(
     nullptr);
 ```
 
-## 4. Show the window
+## Show the window
 
 After creating the window, we just call **ShowWindow** API to show our window.
 
@@ -103,7 +112,7 @@ After creating the window, we just call **ShowWindow** API to show our window.
 ShowWindow(hwnd, nCmdShow);
 ```
 
-## 5. Main loop
+## Main loop
 
 Final, we have to reamin a while loop in order to call our d3d12 component later.
 
@@ -126,3 +135,71 @@ while (msg.message != WM_QUIT)
 Now, you can press **F5** to see the result, it should like below.
 
 [[images/lessons/L2-1.png]]
+
+## Full Code
+
+```cpp
+#include "stdafx.h"
+
+LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+
+_Use_decl_annotations_
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
+{
+    // Initialize the windows class.
+    WNDCLASSEX windowClass = { 0 };
+    windowClass.cbSize = sizeof(WNDCLASSEX);
+    windowClass.style = CS_HREDRAW | CS_VREDRAW;
+    windowClass.lpfnWndProc = WindowProc;
+    windowClass.hInstance = hInstance;
+    windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
+    windowClass.lpszClassName = L"D3D12Basic";
+    RegisterClassEx(&windowClass);
+
+    RECT windowRect = {0, 0, 800, 600};
+    AdjustWindowRect(&windowRect, WS_OVERLAPPEDWINDOW, FALSE);
+
+    // Create the window and store a handle to it.
+    HWND hwnd = CreateWindow(
+        windowClass.lpszClassName,
+        L"D3D12Basic",
+        WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        800,
+        600,
+        nullptr,
+        nullptr,
+        hInstance,
+        nullptr);
+
+    ShowWindow(hwnd, nCmdShow);
+
+    // Main sample loop.
+    MSG msg = {};
+    while (msg.message != WM_QUIT)
+    {
+        // Process any messages in the queue.
+        if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+    }
+
+    return 0;
+}
+
+// Main message handler for application.
+LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message)
+    {
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
+    }
+
+    return DefWindowProc(hWnd, message, wParam, lParam);
+}
+```
